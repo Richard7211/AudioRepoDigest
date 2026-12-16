@@ -18,13 +18,14 @@ AudioRepoDigest discovers and ranks relevant GitHub repositories, then emails th
 
 ## Quick Start (GitHub Actions)
 
-1. Push this repo to GitHub.
-2. Add required Actions secrets.
+1. Fork this repo to your GitHub account (or push your own copy).
+2. Add required Actions secrets on the fork.
 3. Run workflow once in dry-run mode.
 4. Run again with `dry_run=false` to send email.
 
-Workflow file: [weekly-digest.yml](/Users/cleider/dev/AudioRepoDigest/.github/workflows/weekly-digest.yml)
-Heartbeat workflow: [email-heartbeat.yml](/Users/cleider/dev/AudioRepoDigest/.github/workflows/email-heartbeat.yml)
+Step-by-step (fork, secrets, systemd timer): [deploy/README.md](deploy/README.md).
+
+Workflow files: [weekly-digest.yml](.github/workflows/weekly-digest.yml), [email-heartbeat.yml](.github/workflows/email-heartbeat.yml).
 
 ## Required GitHub Secrets
 

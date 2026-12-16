@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly AudioRepoDigest (Sunday 20:00 UTC, same as GitHub Actions)
+Documentation=file://@REPO_ROOT@/deploy/README.md
+
+[Timer]
+OnCalendar=Sun *-*-* 20:00:00 UTC
+Persistent=true
+Unit=audiodigest.service
+
+[Install]
+WantedBy=timers.target

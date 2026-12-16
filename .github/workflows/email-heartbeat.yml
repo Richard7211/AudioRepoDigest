@@ -70,6 +70,21 @@ jobs:
             exit 1
           fi
 
+      - name: Verify Gmail App Password secret shape
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+        run: |
+          if [ "${SMTP_HOST}" = "smtp.gmail.com" ]; then
+            normalized="$(printf '%s' "${SMTP_PASSWORD}" | tr -d '[:space:]')"
+            length="${#normalized}"
+            echo "SMTP_PASSWORD normalized length: ${length}"
+            if [ "${length}" -ne 16 ]; then
+              echo "::error::For Gmail, SMTP_PASSWORD must be a 16-character Google App Password (normalized length was ${length}). Re-save the repository secret; local .env is not used in Actions."
+              exit 1
+            fi
+          fi
+
       - name: Send heartbeat email
         env:
           GITHUB_TOKEN: ${{ secrets.AUDIOREPODIGEST_GITHUB_TOKEN || github.token }}

@@ -1,0 +1,17 @@
+[Unit]
+Description=AudioRepoDigest weekly email run
+Documentation=file://@REPO_ROOT@/deploy/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=@REPO_ROOT@
+Environment=PATH=@HOME@/.local/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=-@REPO_ROOT@/.env
+ExecStart=@HOME@/.local/bin/uv run audiodigest run
+# Digest can take several minutes (GitHub API + rendering).
+TimeoutStartSec=45min
+
+[Install]
+WantedBy=default.target

@@ -83,6 +83,33 @@ class EmailSender:
         message["X-Auto-Response-Suppress"] = "All"
         message["X-Mailer"] = "AudioRepoDigest"
 
+    def verify_login(self) -> None:
+        """Authenticate to SMTP without sending mail (for CI/local diagnostics)."""
+        try:
+            if self.settings.smtp_use_ssl:
+                with smtplib.SMTP_SSL(
+                    self.settings.smtp_host,
+                    self.settings.smtp_port,
+                    timeout=30,
+                    context=ssl.create_default_context(),
+                ) as smtp:
+                    smtp.login(self.settings.smtp_username, self.settings.smtp_password)
+            else:
+                with smtplib.SMTP(
+                    self.settings.smtp_host,
+                    self.settings.smtp_port,
+                    timeout=30,
+                ) as smtp:
+                    smtp.ehlo()
+                    if self.settings.smtp_use_starttls:
+                        smtp.starttls(context=ssl.create_default_context())
+                        smtp.ehlo()
+                    smtp.login(self.settings.smtp_username, self.settings.smtp_password)
+        except smtplib.SMTPAuthenticationError as exc:
+            raise RuntimeError(self._build_authentication_error_message()) from exc
+        except smtplib.SMTPServerDisconnected as exc:
+            raise RuntimeError(self._build_authentication_error_message()) from exc
+
     def send_message(self, message: EmailMessage) -> None:
         try:
             if self.settings.smtp_use_ssl:
@@ -107,6 +134,8 @@ class EmailSender:
                     smtp.login(self.settings.smtp_username, self.settings.smtp_password)
                     smtp.send_message(message)
         except smtplib.SMTPAuthenticationError as exc:
+            raise RuntimeError(self._build_authentication_error_message()) from exc
+        except smtplib.SMTPServerDisconnected as exc:
             raise RuntimeError(self._build_authentication_error_message()) from exc
         logger.info("Email delivered to %s with subject %s", message["To"], message["Subject"])
 

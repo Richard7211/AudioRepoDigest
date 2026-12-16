@@ -163,6 +163,21 @@ def send_test_email(
         )
 
 
+@app.command("test-smtp")
+def test_smtp(
+    config: Annotated[Path | None, typer.Option(help="Optional YAML config path.")] = None,
+) -> None:
+    """Verify SMTP login only (no email). Prints safe diagnostics for Actions debugging."""
+    settings = _load_runtime(config)
+    console.print(
+        f"SMTP host={settings.smtp_host} port={settings.smtp_port} "
+        f"user={settings.smtp_username} password_len={len(settings.smtp_password)} "
+        f"starttls={settings.smtp_use_starttls} ssl={settings.smtp_use_ssl}"
+    )
+    EmailSender(settings).verify_login()
+    console.print("[bold]SMTP login OK[/bold]")
+
+
 @app.command("send-heartbeat-email")
 def send_heartbeat_email(
     config: Annotated[Path | None, typer.Option(help="Optional YAML config path.")] = None,

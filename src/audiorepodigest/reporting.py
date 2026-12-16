@@ -76,7 +76,7 @@ class ReportComposer:
         ]
 
         return DigestReport(
-            title="Colby's AudioRepoDigest",
+            title="AudioRepoDigest",
             subtitle=(
                 "Automated intelligence reporting for the audio, music, DSP, speech, and "
                 "audio-AI GitHub ecosystem."
@@ -181,7 +181,7 @@ class ReportRenderer:
             settings.report_verbosity.value,
         )
         json_payload = report.model_dump(mode="json")
-        subject = f"{settings.email_subject_prefix} Colby's AudioRepoDigest | {period_label}"
+        subject = f"{settings.email_subject_prefix} | {period_label}"
         return RenderBundle(
             subject=subject.strip(),
             html=html,

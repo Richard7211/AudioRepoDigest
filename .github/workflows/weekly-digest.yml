@@ -83,6 +83,35 @@ jobs:
             exit 1
           fi
 
+      - name: Verify Gmail App Password secret shape
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+        run: |
+          if [ "${SMTP_HOST}" = "smtp.gmail.com" ]; then
+            normalized="$(printf '%s' "${SMTP_PASSWORD}" | tr -d '[:space:]')"
+            length="${#normalized}"
+            echo "SMTP_PASSWORD normalized length: ${length}"
+            if [ "${length}" -ne 16 ]; then
+              echo "::error::For Gmail, SMTP_PASSWORD must be a 16-character Google App Password (normalized length was ${length}). Re-save the repository secret; local .env is not used in Actions."
+              exit 1
+            fi
+          fi
+
+      - name: Test SMTP login (no email)
+        env:
+          GITHUB_TOKEN: ${{ secrets.AUDIOREPODIGEST_GITHUB_TOKEN || github.token }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
+          SMTP_USE_STARTTLS: ${{ secrets.SMTP_USE_STARTTLS || 'true' }}
+          SMTP_USE_SSL: ${{ secrets.SMTP_USE_SSL || 'false' }}
+          REPORT_RECIPIENT_EMAIL: ${{ secrets.REPORT_RECIPIENT_EMAIL }}
+          REPORT_RECIPIENT_NAME: ${{ secrets.REPORT_RECIPIENT_NAME }}
+        run: uv run audiodigest test-smtp
+
       - name: Generate and send digest
         env:
           GITHUB_TOKEN: ${{ secrets.AUDIOREPODIGEST_GITHUB_TOKEN || github.token }}

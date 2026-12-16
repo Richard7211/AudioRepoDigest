@@ -28,7 +28,7 @@ max_candidates_to_scan: 180
 github_search_window_days: 21
 readme_fallback_limit: 6
 
-email_subject_prefix: "[COLBY AUDIO DIGEST]"
+email_subject_prefix: "[AudioRepoDigest]"
 allowlist_topics:
   - audio
   - music
